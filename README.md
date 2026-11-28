@@ -1,26 +1,38 @@
-# CommunityHub
+# Week 8: CommunityHub
 
-A lightweight React web application where community members can share updates, browse discussions, and connect locally.
+## Author
+- **Name:** Calvin Mutungi
+- **GitHub:** [@CalvinMutungi](https://github.com/CalvinMutungi)
+- **Date:** November 28, 2026
 
-## Team Members
-- **Calvin Mutungi** (@CalvinMutungi) — Layout architecture, Header & Footer components, state integration
-- **Magdalene Wanyeki** (@Magdalenewanyeki) — Post feed, PostCard & CreatePost form components, responsive styling
+## Project Description
+CommunityHub is a React web application where community members can publish updates, browse local discussions, and explore community posts. Built collaboratively with [@Magdalenewanyeki](https://github.com/Magdalenewanyeki).
 
-## Tech Stack
+## Technologies Used
 - React 19
 - Vite
 - JavaScript (ES6+)
+- HTML5
 - CSS3
 
-## Local Setup
-1. Clone the repository:
-   `git clone https://github.com/CalvinMutungi/iyf-s12-communityhub-team-CalvinMutungi.git`
-2. Navigate to the frontend folder:
-   `cd iyf-s12-communityhub-team-CalvinMutungi/frontend`
-3. Install dependencies:
-   `npm install`
-4. Start the local dev server:
-   `npm run dev`
+## Features
+- Interactive community post feed displaying titles, summaries, and authors
+- Create Post workflow for adding new posts to the feed
+- Modular component structure (`Header`, `Footer`, `PostList`, `PostCard`, `CreatePost`)
 
-## Collaboration Log
-See `CONTRIBUTORS.md` for pull request history and task distribution.
+## How to Run
+1. Clone this repository:
+   git clone https://github.com/CalvinMutungi/iyf-s12-communityhub-team-CalvinMutungi.git
+2. Navigate to the frontend directory:
+   cd iyf-s12-communityhub-team-CalvinMutungi/frontend
+3. Install dependencies and run the development server:
+   npm install
+   npm run dev
+
+## Lessons Learned
+- Breaking UI features into reusable React components with clear props and state ownership.
+- Coordinating team changes through feature branches, Pull Requests, and code reviews.
+
+## Challenges Faced
+- Aligning branch state and Git history across local and remote branches before opening Pull Requests.
+- Keeping documentation and contributor attribution structured so every weekly update is easy to trace.
