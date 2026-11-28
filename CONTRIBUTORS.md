@@ -1,16 +1,21 @@
-# Contributors & Pull Request Log
+# Contributors
 
-## CalvinMutungi (Calvin Mutungi)
-- Role: Project setup, core layout (Header, Footer), main state wiring (App.jsx)
-- Pull Requests Opened:
-  - Initial Vite React setup and base layout structure
-  - Wire CreatePost state and community feed integration
-- Pull Requests Reviewed:
-  - Reviewed Magdalene's post feed and card components
+## Team Members
+| Name | GitHub | Role | Contributions |
+|------|--------|------|---------------|
+| Calvin Mutungi | [@CalvinMutungi](https://github.com/CalvinMutungi) | Team Lead | Repository setup, Header & Footer layout, state wiring, documentation |
+| Magdalene Wanyeki | [@Magdalenewanyeki](https://github.com/Magdalenewanyeki) | Developer | PostList, PostCard, CreatePost components, UI styling |
 
-## Magdalenewanyeki (Magdalene Wanyeki)
-- Role: Feed components (PostList, PostCard), post creation (CreatePost), UI styling
-- Pull Requests Opened:
-  - Build PostList, PostCard, and CreatePost components
-- Pull Requests Reviewed:
-  - Reviewed initial layout and state integration PRs
+## Weekly Log
+
+### @CalvinMutungi
+#### Week 8
+- **PRs I opened:** _Add full PR URL after opening PR #1_
+- **PRs I reviewed:** _Add full teammate PR URL once reviewed_
+- **Issues I closed:** None
+
+### @Magdalenewanyeki
+#### Week 8
+- **PRs I opened:** _To be added by @Magdalenewanyeki via her own PR_
+- **PRs I reviewed:** _To be added by @Magdalenewanyeki via her own PR_
+- **Issues I closed:** None
