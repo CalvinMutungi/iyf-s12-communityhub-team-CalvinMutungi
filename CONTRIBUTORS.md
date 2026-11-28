@@ -10,7 +10,7 @@
 
 ### @CalvinMutungi
 #### Week 8
-- **PRs I opened:** _Add full PR URL after opening PR #1_
+- **PRs I opened:** https://github.com/CalvinMutungi/iyf-s12-communityhub-team-CalvinMutungi/pull/1
 - **PRs I reviewed:** _Add full teammate PR URL once reviewed_
 - **Issues I closed:** None
 
