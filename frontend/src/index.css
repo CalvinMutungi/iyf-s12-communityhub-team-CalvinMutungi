@@ -1,0 +1,24 @@
+:root {
+  --bg: #eef2f6;
+  --card: #ffffff;
+  --accent: #1d4ed8;
+  --accent-dark: #1e40af;
+  --ink: #0f172a;
+  --subtext: #475569;
+  --line: #cbd5e1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
