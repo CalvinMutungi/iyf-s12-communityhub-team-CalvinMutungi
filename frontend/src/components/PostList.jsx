@@ -1,19 +1,23 @@
-import PostCard from './PostCard';
+import PostCard from "./PostCard";
 
-export default function PostList({ posts, onVote }) {
-  if (!posts.length) {
-    return (
-      <div className="panel empty-msg">
-        <p>No posts match this topic yet.</p>
-      </div>
-    );
+function PostList({ posts = [] }) {
+  if (posts.length === 0) {
+    return <p>No posts yet.</p>;
   }
 
   return (
-    <section className="feed-stack">
+    <div className="post-list">
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} onVote={onVote} />
+        <PostCard
+          key={post.id}
+          title={post.title}
+          excerpt={post.excerpt}
+          author={post.author}
+          date={post.date}
+        />
       ))}
-    </section>
+    </div>
   );
 }
+
+export default PostList;

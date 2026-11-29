@@ -1,9 +1,9 @@
-export default function Footer() {
+function Footer() {
   return (
-    <footer className="bottom-bar">
-      <div className="wrap">
-        <p>CommunityHub &middot; Built by Calvin Mutungi &amp; Magdalene Wanyeki</p>
-      </div>
+    <footer className="footer">
+      <p>&copy; 2026 CommunityHub. All rights reserved.</p>
     </footer>
   );
 }
+
+export default Footer;
