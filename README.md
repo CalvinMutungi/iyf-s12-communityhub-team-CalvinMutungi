@@ -36,3 +36,9 @@ CommunityHub is a React web application where community members can publish upda
 ## Challenges Faced
 - Aligning branch state and Git history across local and remote branches before opening Pull Requests.
 - Keeping documentation and contributor attribution structured so every weekly update is easy to trace.
+
+## SQL vs. NoSQL (Task 21.5)
+I would choose SQL over NoSQL when records have clear relational links—like connecting posts to users via `user_id` and joining them in a single query—and when constraints like `NOT NULL` must be enforced directly by the database engine. That ensures bad data is rejected even if someone writes rows outside the Node app or uses another tool.
+
+## SQL vs. NoSQL (Task 21.5)
+I would choose SQL over NoSQL when records have clear relational links—like connecting posts to users via `user_id` and joining them in a single query—and when constraints like `NOT NULL` must be enforced directly by the database engine. That ensures bad data is rejected even if someone writes rows outside the Node app or uses another tool.
