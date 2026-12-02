@@ -54,11 +54,12 @@ export default function App() {
       <main className="wrap workspace">
         <CreatePost onCreate={handleCreatePost} />
 
-        <div className="topic-bar">
+        <div className="topic-bar" role="group" aria-label="Filter posts by topic">
           {['All', 'General', 'Events', 'Resources', 'Announcements'].map((topic) => (
             <button
               key={topic}
               type="button"
+              aria-pressed={selectedTopic === topic}
               className={`topic-btn ${selectedTopic === topic ? 'is-active' : ''}`}
               onClick={() => setSelectedTopic(topic)}
             >
