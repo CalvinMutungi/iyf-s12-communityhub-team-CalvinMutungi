@@ -36,3 +36,8 @@ CommunityHub is a React web application where community members can publish upda
 ## Challenges Faced
 - Aligning branch state and Git history across local and remote branches before opening Pull Requests.
 - Keeping documentation and contributor attribution structured so every weekly update is easy to trace.
+
+## Week 9 — Lesson 18: Accessibility Audit (Task 18.4)
+- **Before Lighthouse Accessibility Score:** <BEFORE>/100
+- **After Lighthouse Accessibility Score:** <AFTER>/100
+- **Checks & Fixes:** Verified keyboard focus (`Tab` / `Enter` / `Escape` on `Modal`), `<label>` associations on form inputs, descriptive button/link text, `alt` / `aria-label` fallbacks on `Avatar`, and `aria-pressed` state on topic filter buttons.
