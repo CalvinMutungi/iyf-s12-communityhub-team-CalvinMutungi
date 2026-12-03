@@ -47,3 +47,9 @@ CommunityHub is a React web application where community members can publish upda
 **When to choose SQL (Relational):** Choose a SQL database (such as PostgreSQL or SQLite) when data fits rigid, predictable tables with strict foreign-key constraints, complex multi-table `JOIN`s, or multi-row ACID transactions—for example, financial ledgers, inventory, or strict role-permission matrices.
 
 **When to choose NoSQL (Document):** Choose a NoSQL database like MongoDB when records map naturally to flexible JSON documents, schemas evolve quickly during feature iteration, or nested fields (such as a CommunityHub `Post` with dynamic `tags` arrays and virtual `commentList` populates) are read together without heavy relational joins.
+
+## Database Choice: SQL vs. NoSQL
+
+**When to choose SQL (Relational):** Choose a SQL database (such as PostgreSQL or SQLite) when data fits rigid, predictable tables with strict foreign-key constraints, complex multi-table `JOIN`s, or multi-row ACID transactions—for example, financial ledgers, inventory, or strict role-permission matrices.
+
+**When to choose NoSQL (Document):** Choose a NoSQL database like MongoDB when records map naturally to flexible JSON documents, schemas evolve quickly during feature iteration, or nested fields (such as a CommunityHub `Post` with dynamic `tags` arrays and virtual `commentList` populates) are read together without heavy relational joins.
