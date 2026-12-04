@@ -18,4 +18,7 @@
 #### Week 8
 - **PRs I opened:** _To be added by @Magdalenewanyeki via her own PR_
 - **PRs I reviewed:** _To be added by @Magdalenewanyeki via her own PR_
-- **Issues I closed:** None
+- **Issues I closed:** None### Week 12 - Magdalene Wanyeki
+- Branch: feat/header-footer
+- Header and Footer reusable components in frontend/src/components/
+- Verified components render on this branch
