@@ -163,3 +163,4 @@ dist/
 .env.local
 .DS_Store
 coverage/
+backend/.env
