@@ -19,3 +19,9 @@
 - **PRs I opened:** _To be added by @Magdalenewanyeki via her own PR_
 - **PRs I reviewed:** _To be added by @Magdalenewanyeki via her own PR_
 - **Issues I closed:** None
+## Week 12 - Calvin Mutungi
+- Branch: feat/input-card
+- Added reusable Input and Card components in frontend/src/components/
+- Input: reusable form input with label, placeholder, and error state
+- Card: reusable card container for displaying content
+- Verified components render on feat/input-card branch
