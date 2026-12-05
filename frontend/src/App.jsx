@@ -1,34 +1,95 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { Routes, Route, NavLink, Link, Outlet } from 'react-router-dom';
 import Header from './components/Header';
-import CreatePost from './components/CreatePost';
-import PostList from './components/PostList';
 import Footer from './components/Footer';
+import { useFetch } from './hooks/useFetch';
+import Home from './pages/Home';
+import Posts from './pages/Posts';
+import PostDetail from './pages/PostDetail';
+import CreatePostPage from './pages/CreatePostPage';
+import About from './pages/About';
 import './App.css';
 
 const SEED_POSTS = [
   {
-    id: 1,
+    id: 101,
     author: 'Calvin Mutungi',
     topic: 'Announcements',
-    title: 'CommunityHub Workspace Live for Testing',
-    body: 'Shared feed components and post creation are wired up. Try publishing a test update or filtering by topic.',
-    date: 'Nov 28, 2026',
+    title: 'CommunityHub Week 9 Multi-Page Feed Live',
+    body: 'Browse posts across routes, filter by topic or keyword, open any post detail view, or create a new post.',
+    date: 'Dec 5, 2026',
     votes: 4,
   },
   {
-    id: 2,
+    id: 102,
     author: 'Magdalene Wanyeki',
     topic: 'Resources',
-    title: 'Group Study & Code Review Check-in',
-    body: 'Drop any layout or component edge cases here so we can review pull requests cleanly before merging.',
-    date: 'Nov 28, 2026',
+    title: 'Backend & API Sync Notes',
+    body: 'API routes and data models are taking shape alongside the React frontend pages.',
+    date: 'Dec 5, 2026',
     votes: 6,
   },
 ];
 
+function AppLayout({ postCount }) {
+  return (
+    <div className="page-shell">
+      <Header postCount={postCount} />
+      <nav
+        aria-label="Primary pages"
+        style={{
+          display: 'flex',
+          gap: '0.75rem',
+          flexWrap: 'wrap',
+          padding: '0.6rem 1.25rem',
+          borderBottom: '1px solid #e2e8f0',
+          backgroundColor: '#f8fafc',
+        }}
+      >
+        <NavLink to="/" end>Home</NavLink>
+        <NavLink to="/posts">Posts</NavLink>
+        <NavLink to="/create">Create Post</NavLink>
+        <NavLink to="/about">About</NavLink>
+      </nav>
+      <main className="wrap workspace">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 export default function App() {
+  const {
+    data: remoteData,
+    loading,
+    error,
+    refetch,
+  } = useFetch('https://jsonplaceholder.typicode.com/posts');
+
   const [posts, setPosts] = useState(SEED_POSTS);
-  const [selectedTopic, setSelectedTopic] = useState('All');
+
+  const normalizedRemotePosts = useMemo(() => {
+    if (!Array.isArray(remoteData)) return [];
+    return remoteData.slice(0, 12).map((item) => ({
+      id: item.id,
+      author: `Member #${item.userId}`,
+      topic: 'General',
+      title: item.title,
+      body: item.body,
+      date: 'API Feed',
+      votes: 0,
+    }));
+  }, [remoteData]);
+
+  useEffect(() => {
+    if (!normalizedRemotePosts.length) return;
+    setPosts((current) => {
+      const existingIds = new Set(current.map((p) => String(p.id)));
+      const fresh = normalizedRemotePosts.filter((p) => !existingIds.has(String(p.id)));
+      return [...current, ...fresh];
+    });
+  }, [normalizedRemotePosts]);
 
   function handleCreatePost(entry) {
     setPosts((current) => [entry, ...current]);
@@ -37,41 +98,61 @@ export default function App() {
   function handleVote(postId) {
     setPosts((current) =>
       current.map((item) =>
-        item.id === postId ? { ...item, votes: item.votes + 1 } : item
+        String(item.id) === String(postId)
+          ? { ...item, votes: (item.votes ?? 0) + 1 }
+          : item
       )
     );
   }
 
-  const filteredPosts =
-    selectedTopic === 'All'
-      ? posts
-      : posts.filter((item) => item.topic === selectedTopic);
-
   return (
-    <div className="page-shell">
-      <Header postCount={posts.length} />
-
-      <main className="wrap workspace">
-        <CreatePost onCreate={handleCreatePost} />
-
-        <div className="topic-bar" role="group" aria-label="Filter posts by topic">
-          {['All', 'General', 'Events', 'Resources', 'Announcements'].map((topic) => (
-            <button
-              key={topic}
-              type="button"
-              aria-pressed={selectedTopic === topic}
-              className={`topic-btn ${selectedTopic === topic ? 'is-active' : ''}`}
-              onClick={() => setSelectedTopic(topic)}
-            >
-              {topic}
-            </button>
-          ))}
-        </div>
-
-        <PostList posts={filteredPosts} onVote={handleVote} />
-      </main>
-
-      <Footer />
-    </div>
+    <Routes>
+      <Route path="/" element={<AppLayout postCount={posts.length} />}>
+        <Route
+          index
+          element={
+            <Home
+              posts={posts}
+              loading={loading}
+              error={error}
+              onRetry={refetch}
+              onVote={handleVote}
+            />
+          }
+        />
+        <Route
+          path="posts"
+          element={
+            <Posts
+              posts={posts}
+              loading={loading}
+              error={error}
+              onRetry={refetch}
+              onVote={handleVote}
+            />
+          }
+        />
+        <Route
+          path="posts/:postId"
+          element={<PostDetail posts={posts} onVote={handleVote} />}
+        />
+        <Route
+          path="create"
+          element={<CreatePostPage onCreate={handleCreatePost} />}
+        />
+        <Route path="about" element={<About />} />
+        <Route
+          path="*"
+          element={
+            <div className="panel">
+              <h1>Page Not Found</h1>
+              <p>
+                <Link to="/">Return to Home</Link>
+              </p>
+            </div>
+          }
+        />
+      </Route>
+    </Routes>
   );
 }
