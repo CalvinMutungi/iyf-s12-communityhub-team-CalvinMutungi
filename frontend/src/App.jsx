@@ -1,13 +1,17 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, NavLink, Link, Outlet } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
-import { useFetch } from './hooks/useFetch';
 import Home from './pages/Home';
 import Posts from './pages/Posts';
 import PostDetail from './pages/PostDetail';
 import CreatePostPage from './pages/CreatePostPage';
 import About from './pages/About';
+import {
+  fetchPostsWithFallback,
+  createPostRequest,
+  likePostRequest,
+} from './services/postsApi';
 import './App.css';
 
 const SEED_POSTS = [
@@ -19,6 +23,7 @@ const SEED_POSTS = [
     body: 'Browse posts across routes, filter by topic or keyword, open any post detail view, or create a new post.',
     date: 'Dec 5, 2026',
     votes: 4,
+    source: 'seed',
   },
   {
     id: 102,
@@ -28,10 +33,11 @@ const SEED_POSTS = [
     body: 'API routes and data models are taking shape alongside the React frontend pages.',
     date: 'Dec 5, 2026',
     votes: 6,
+    source: 'seed',
   },
 ];
 
-function AppLayout({ postCount }) {
+function AppLayout({ postCount, apiMode }) {
   return (
     <div className="page-shell">
       <Header postCount={postCount} />
@@ -39,6 +45,8 @@ function AppLayout({ postCount }) {
         aria-label="Primary pages"
         style={{
           display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
           gap: '0.75rem',
           flexWrap: 'wrap',
           padding: '0.6rem 1.25rem',
@@ -46,10 +54,15 @@ function AppLayout({ postCount }) {
           backgroundColor: '#f8fafc',
         }}
       >
-        <NavLink to="/" end>Home</NavLink>
-        <NavLink to="/posts">Posts</NavLink>
-        <NavLink to="/create">Create Post</NavLink>
-        <NavLink to="/about">About</NavLink>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/posts">Posts</NavLink>
+          <NavLink to="/create">Create Post</NavLink>
+          <NavLink to="/about">About</NavLink>
+        </div>
+        <span style={{ fontSize: '0.8rem', color: '#475569' }}>
+          Feed source: <strong>{apiMode}</strong>
+        </span>
       </nav>
       <main className="wrap workspace">
         <Outlet />
@@ -60,42 +73,56 @@ function AppLayout({ postCount }) {
 }
 
 export default function App() {
-  const {
-    data: remoteData,
-    loading,
-    error,
-    refetch,
-  } = useFetch('https://jsonplaceholder.typicode.com/posts');
-
   const [posts, setPosts] = useState(SEED_POSTS);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [apiMode, setApiMode] = useState('fallback');
+  const [reloadCounter, setReloadCounter] = useState(0);
 
-  const normalizedRemotePosts = useMemo(() => {
-    if (!Array.isArray(remoteData)) return [];
-    return remoteData.slice(0, 12).map((item) => ({
-      id: item.id,
-      author: `Member #${item.userId}`,
-      topic: 'General',
-      title: item.title,
-      body: item.body,
-      date: 'API Feed',
-      votes: 0,
-    }));
-  }, [remoteData]);
+  const retryLoad = useCallback(() => {
+    setReloadCounter((n) => n + 1);
+  }, []);
 
   useEffect(() => {
-    if (!normalizedRemotePosts.length) return;
-    setPosts((current) => {
-      const existingIds = new Set(current.map((p) => String(p.id)));
-      const fresh = normalizedRemotePosts.filter((p) => !existingIds.has(String(p.id)));
-      return [...current, ...fresh];
-    });
-  }, [normalizedRemotePosts]);
+    const controller = new AbortController();
 
-  function handleCreatePost(entry) {
-    setPosts((current) => [entry, ...current]);
+    async function load() {
+      try {
+        setLoading(true);
+        setError(null);
+        const { posts: fetched, mode } = await fetchPostsWithFallback(controller.signal);
+        if (!controller.signal.aborted) {
+          setApiMode(mode);
+          setPosts((current) => {
+            const preservedLocal = current.filter(
+              (p) => p.source === 'seed' || String(p.id).startsWith('local-')
+            );
+            const existingIds = new Set(preservedLocal.map((p) => String(p.id)));
+            const uniqueFetched = fetched.filter((p) => !existingIds.has(String(p.id)));
+            return [...preservedLocal, ...uniqueFetched];
+          });
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError' && !controller.signal.aborted) {
+          setError(err.message || 'Unable to load posts');
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, [reloadCounter]);
+
+  async function handleCreatePost(entry) {
+    const saved = await createPostRequest(entry);
+    setPosts((current) => [saved, ...current]);
   }
 
-  function handleVote(postId) {
+  async function handleVote(postId) {
     setPosts((current) =>
       current.map((item) =>
         String(item.id) === String(postId)
@@ -103,11 +130,22 @@ export default function App() {
           : item
       )
     );
+
+    const serverLikes = await likePostRequest(postId);
+    if (typeof serverLikes === 'number') {
+      setPosts((current) =>
+        current.map((item) =>
+          String(item.id) === String(postId)
+            ? { ...item, votes: serverLikes }
+            : item
+        )
+      );
+    }
   }
 
   return (
     <Routes>
-      <Route path="/" element={<AppLayout postCount={posts.length} />}>
+      <Route path="/" element={<AppLayout postCount={posts.length} apiMode={apiMode} />}>
         <Route
           index
           element={
@@ -115,7 +153,7 @@ export default function App() {
               posts={posts}
               loading={loading}
               error={error}
-              onRetry={refetch}
+              onRetry={retryLoad}
               onVote={handleVote}
             />
           }
@@ -127,7 +165,7 @@ export default function App() {
               posts={posts}
               loading={loading}
               error={error}
-              onRetry={refetch}
+              onRetry={retryLoad}
               onVote={handleVote}
             />
           }
